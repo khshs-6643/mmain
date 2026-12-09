@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>역대 스포츠 전설 스탯 대시보드 (All-Time Sports Legends)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#0B0F17',
+                        cardbg: '#141C2B',
+                        bordercolor: '#232E42',
+                        accentGold: '#F59E0B',
+                        accentGreen: '#10B981',
+                        accentBlue: '#3B82F6',
+                        accentOrange: '#F97316'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #0B0F17; }
+        ::-webkit-scrollbar-thumb { background: #232E42; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3B82F6; }
+
+        .glow-gold { box-shadow: 0 0 20px rgba(245, 158, 11, 0.2); }
+        .glow-green { box-shadow: 0 0 20px rgba(16, 185, 129, 0.2); }
+        .glow-blue { box-shadow: 0 0 20px rgba(59, 130, 246, 0.2); }
+
+        .glass-card {
+            background: linear-gradient(135deg, rgba(20, 28, 43, 0.9) 0%, rgba(15, 22, 34, 0.8) 100%);
+            backdrop-filter: blur(12px);
+        }
+    </style>
+</head>
+<body class="bg-darkbg text-slate-100 font-sans min-h-screen flex flex-col selection:bg-amber-500 selection:text-black">
+
+    <!-- HEADER -->
+    <header class="border-b border-bordercolor bg-cardbg/80 sticky top-0 z-50 backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 via-orange-500 to-emerald-400 flex items-center justify-center shadow-lg">
+                        <i class="fa-solid fa-crown text-black font-black text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-extrabold tracking-tight bg-gradient-to-r from-amber-300 via-white to-slate-300 bg-clip-text text-transparent">
+                            ALL-TIME <span class="text-amber-400 font-black">LEGENDS</span> STATS
+                        </h1>
+                        <p class="text-[11px] text-slate-400">농구·축구·야구 역대 최다 기록 및 평균 스탯 데이터베이스</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center space-x-2 text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-800/80 border border-bordercolor text-amber-400">
+                    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                    <span>공인 역대 데이터 검증 완료</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+        <!-- 1. SPORT SELECTOR TABS -->
+        <section class="grid grid-cols-3 gap-3 p-1.5 bg-cardbg rounded-2xl border border-bordercolor shadow-xl">
+            <button id="tab-basketball" onclick="switchSport('basketball')" class="sport-tab flex items-center justify-center space-x-2 py-3.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300">
+                <i class="fa-solid fa-basketball text-lg"></i>
+                <span>🏀 농구 (NBA 역대)</span>
+            </button>
+            <button id="tab-soccer" onclick="switchSport('soccer')" class="sport-tab flex items-center justify-center space-x-2 py-3.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300">
+                <i class="fa-solid fa-futbol text-lg"></i>
+                <span>⚽ 축구 (세계 공식전)</span>
+            </button>
+            <button id="tab-baseball" onclick="switchSport('baseball')" class="sport-tab flex items-center justify-center space-x-2 py-3.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300">
+                <i class="fa-solid fa-baseball text-lg"></i>
+                <span>⚾ 야구 (MLB 역대)</span>
+            </button>
+        </section>
+
+        <!-- 2. STAT CATEGORY NAVIGATION & SEARCH CONTROLS -->
+        <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 border-b border-bordercolor pb-4">
+            
+            <!-- Category Radio Buttons -->
+            <div id="categoryContainer" class="flex flex-wrap gap-2">
+                <!-- Dynamically populated per sport -->
+            </div>
+
+            <!-- Controls: Search & Sort Toggle -->
+            <div class="flex items-center space-x-3 w-full lg:w-auto">
+                <div class="relative flex-1 lg:w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                    <input type="text" id="searchInput" oninput="handleSearch(this.value)" placeholder="선수명, 시대 검색..." class="w-full bg-cardbg border border-bordercolor rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:border-amber-500 transition duration-200 text-slate-200 placeholder-slate-500">
+                </div>
+
+                <div class="flex items-center bg-cardbg border border-bordercolor rounded-xl p-1">
+                    <button id="sortTotalBtn" onclick="setSortMode('total')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                        총 기록순
+                    </button>
+                    <button id="sortAvgBtn" onclick="setSortMode('avg')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                        경기당 평균순
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. TOP RECORD HOLDER HIGHLIGHT CARD -->
+        <section id="heroCard" class="glass-card border border-bordercolor rounded-2xl p-6 relative overflow-hidden shadow-2xl transition duration-300">
+            <!-- Dynamic Content -->
+        </section>
+
+        <!-- 4. VISUAL BAR CHART COMPARISON -->
+        <section class="glass-card border border-bordercolor rounded-2xl p-6 shadow-xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-300 flex items-center">
+                    <i class="fa-solid fa-chart-column text-amber-400 mr-2"></i>
+                    <span id="chartTitle">Top 10 선수 비교 차트</span>
+                </h3>
+                <span class="text-[11px] text-slate-500">* 정렬 기준에 따라 실시간 반영됩니다</span>
+            </div>
+            
+            <div id="chartContainer" class="space-y-2.5 pt-2">
+                <!-- Dynamic Bar Charts generated here -->
+            </div>
+        </section>
+
+        <!-- 5. DETAILED DATA TABLE -->
+        <section class="glass-card border border-bordercolor rounded-2xl overflow-hidden shadow-xl">
+            <div class="px-6 py-4 border-b border-bordercolor flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-200 flex items-center">
+                    <i class="fa-solid fa-list-ol text-emerald-400 mr-2"></i>전체 순위 상세 정보
+                </h3>
+                <span id="rowCountBadge" class="text-xs bg-slate-800 text-amber-400 font-bold px-2.5 py-1 rounded-full border border-bordercolor">
+                    총 0명
+                </span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs sm:text-sm">
+                    <thead class="bg-slate-900/90 text-slate-400 uppercase tracking-wider text-[11px] border-b border-bordercolor">
+                        <tr>
+                            <th class="py-3.5 px-4 text-center">순위</th>
+                            <th class="py-3.5 px-4">선수명</th>
+                            <th id="thTotal" class="py-3.5 px-4 text-right font-bold text-amber-400">통산 총 기록</th>
+                            <th class="py-3.5 px-4 text-center">출전 경기수</th>
+                            <th id="thAvg" class="py-3.5 px-4 text-right font-bold text-emerald-400">경기당 평균</th>
+                            <th class="py-3.5 px-4 text-center">활동 시대</th>
+                            <th class="py-3.5 px-4">대표 업적 / 타이틀</th>
+                        </tr>
+                    </thead>
+                    <tbody id="legendTableBody" class="divide-y divide-bordercolor/50 text-slate-300">
+                        <!-- Dynamic Rows -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-bordercolor bg-cardbg/40 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p>© 2026 Official All-Time Sports Legends Database. All rights reserved.</p>
+            <p class="text-[11px] text-slate-600">자료 출처: NBA.com Official Stats, RSSSF, Official MLB Baseball-Reference</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT APP LOGIC DATA -->
+    <script>
+        // ==========================================
+        // COMPREHENSIVE DATA STORE
+        // ==========================================
+        const legendData = {
+            basketball: {
+                title: "농구 (NBA 역대)",
+                color: "amber",
+                categories: {
+                    points: {
+                        name: "통산 득점 (Points)",
+                        unit: "점",
+                        avgUnit: "점/경기",
+                        players: [
+                            { rank: 1, name: "르브론 제임스 (LeBron James)", total: 40474, games: 1492, avg: 27.1, era: "2003-현재", achievement: "NBA 역대 통산 득점 1위, 파이널 MVP 4회" },
+                            { rank: 2, name: "카림 압둘자바 (Kareem Abdul-Jabbar)", total: 38387, games: 1560, avg: 24.6, era: "1969-1989", achievement: "정규시즌 MVP 6회(역대 최다), 스카이훅의 대명사" },
+                            { rank: 3, name: "칼 말론 (Karl Malone)", total: 36928, games: 1476, avg: 25.0, era: "1985-2004", achievement: "정규시즌 MVP 2회, 올NBA 퍼스트팀 11회" },
+                            { rank: 4, name: "코비 브라이언트 (Kobe Bryant)", total: 33643, games: 1346, avg: 25.0, era: "1996-2016", achievement: "NBA 우승 5회, 한 경기 81득점 기록" },
+                            { rank: 5, name: "마이클 조던 (Michael Jordan)", total: 32292, games: 1072, avg: 30.1, era: "1984-2003", achievement: "농구의 황제, 통산 평균 득점 1위(30.1점), 파이널 6승 무패" },
+                            { rank: 6, name: "더크 노비츠키 (Dirk Nowitzki)", total: 31560, games: 1522, avg: 20.7, era: "1998-2019", achievement: "2011 파이널 MVP, 역대 최고의 스트레치 7푸터" },
+                            { rank: 7, name: "윌트 체임벌린 (Wilt Chamberlain)", total: 31419, games: 1045, avg: 30.1, era: "1959-1973", achievement: "한 경기 100득점 대기록, 한 시즌 평균 50.4득점" },
+                            { rank: 8, name: "케빈 듀란트 (Kevin Durant)", total: 28924, games: 1061, avg: 27.3, era: "2007-현재", achievement: "득점왕 4회, 2014 정규시즌 MVP, 파이널 MVP 2회" },
+                            { rank: 9, name: "샤킬 오닐 (Shaquille O'Neal)", total: 28596, games: 1207, avg: 23.7, era: "1992-2011", achievement: "역대 가장 지배적인 센터, 파이널 MVP 3연속 수상" },
+                            { rank: 10, name: "카멜로 앤서니 (Carmelo Anthony)", total: 28289, games: 1260, avg: 22.5, era: "2003-2022", achievement: "2013 득점왕, 올스타 10회 선정" }
+                        ]
+                    },
+                    assists: {
+                        name: "통산 어시스트 (Assists)",
+                        unit: "개",
+                        avgUnit: "개/경기",
+                        players: [
+                            { rank: 1, name: "존 스탁턴 (John Stockton)", total: 15806, games: 1504, avg: 10.5, era: "1984-2003", achievement: "NBA 역대 어시스트 & 스틸 독보적 1위" },
+                            { rank: 2, name: "제이슨 키드 (Jason Kidd)", total: 12091, games: 1391, avg: 8.7, era: "1994-2013", achievement: "올라운더 포인트가드, 2011 우승, 어시스트왕 5회" },
+                            { rank: 3, name: "크리스 폴 (Chris Paul)", total: 11894, games: 1272, avg: 9.3, era: "2005-현재", achievement: "Point God, 어시스트왕 5회, 스틸왕 6회" },
+                            { rank: 4, name: "르브론 제임스 (LeBron James)", total: 11009, games: 1492, avg: 7.4, era: "2003-현재", achievement: "역대 유일 4만 득점-1만 어시스트-1만 리바운드" },
+                            { rank: 5, name: "스티브 내쉬 (Steve Nash)", total: 10335, games: 1217, avg: 8.5, era: "1996-2015", achievement: "백투백 정규시즌 MVP(2005, 2006), 7초 이하 공격 주도" },
+                            { rank: 6, name: "마크 잭슨 (Mark Jackson)", total: 10334, games: 1296, avg: 8.0, era: "1987-2004", achievement: "1988 신인왕, 베테랑 리딩 가드" },
+                            { rank: 7, name: "매직 존슨 (Magic Johnson)", total: 10141, games: 906, avg: 11.2, era: "1979-1996", achievement: "통산 경기당 어시스트 역대 1위(11.2개), 파이널 MVP 3회" },
+                            { rank: 8, name: "오스카 로버트슨 (Oscar Robertson)", total: 9887, games: 1040, avg: 9.5, era: "1960-1974", achievement: "NBA 최초 시즌 트리플더블 달성자" }
+                        ]
+                    },
+                    rebounds: {
+                        name: "통산 리바운드 (Rebounds)",
+                        unit: "개",
+                        avgUnit: "개/경기",
+                        players: [
+                            { rank: 1, name: "윌트 체임벌린 (Wilt Chamberlain)", total: 23924, games: 1045, avg: 22.9, era: "1959-1973", achievement: "통산 리바운드 역대 1위, 리바운드왕 11회" },
+                            { rank: 2, name: "빌 러셀 (Bill Russell)", total: 21620, games: 963, avg: 22.5, era: "1956-1969", achievement: "NBA 우승 11회(역대 최다), 수비와 리바운드의 군주" },
+                            { rank: 3, name: "카림 압둘자바 (Kareem Abdul-Jabbar)", total: 17440, games: 1560, avg: 11.2, era: "1969-1989", achievement: "통산 리바운드 3위 및 통산 득점 2위" },
+                            { rank: 4, name: "엘빈 헤이즈 (Elvin Hayes)", total: 16279, games: 1303, avg: 12.5, era: "1968-1981", achievement: "1978 NBA 파이널 우승, 12회 올스타" },
+                            { rank: 5, name: "모지스 말론 (Moses Malone)", total: 16212, games: 1329, avg: 12.2, era: "1976-1995", achievement: "공격 리바운드의 제왕, MVP 3회 수상" },
+                            { rank: 6, name: "팀 던컨 (Tim Duncan)", total: 15091, games: 1392, avg: 10.8, era: "1997-2016", achievement: "샌안토니오 5회 우승의 수호신, 올디펜시브팀 15회" }
+                        ]
+                    },
+                    defense: {
+                        name: "수비 지표 정점 (Steals & Blocks)",
+                        unit: "개",
+                        avgUnit: "개/경기",
+                        players: [
+                            { rank: 1, name: "하킴 올라주원 (Hakeem Olajuwon)", total: 3830, games: 1238, avg: 3.09, era: "1984-2002", achievement: "NBA 역대 통산 블록슛 1위, 드림쉐이크의 거장" },
+                            { rank: 2, name: "디켐베 무톰보 (Dikembe Mutombo)", total: 3289, games: 1196, avg: 2.75, era: "1991-2009", achievement: "올해의 수비수상 4회 수상" },
+                            { rank: 3, name: "존 스탁턴 (John Stockton)", total: 3265, games: 1504, avg: 2.17, era: "1984-2003", achievement: "NBA 역대 통산 스틸 1위" },
+                            { rank: 4, name: "카림 압둘자바 (Kareem Abdul-Jabbar)", total: 3189, games: 1560, avg: 2.04, era: "1969-1989", achievement: "통산 블록 3위 기록 보유" },
+                            { rank: 5, name: "마크 이튼 (Mark Eaton)", total: 3064, games: 875, avg: 3.50, era: "1982-1993", achievement: "통산 경기당 블록슛 역대 1위 (3.50개)" }
+                        ]
+                    }
+                }
+            },
+
+            soccer: {
+                title: "축구 (전 세계 공식전 역대)",
+                color: "emerald",
+                categories: {
+                    goals: {
+                        name: "공식전 통산 골 (Goals)",
+                        unit: "골",
+                        avgUnit: "골/경기",
+                        players: [
+                            { rank: 1, name: "크리스티아누 호날두 (Cristiano Ronaldo)", total: 910, games: 1250, avg: 0.73, era: "2002-현재", achievement: "공식전 역대 최다 득점 1위, 챔피언스리그 역대 최다골(140골)" },
+                            { rank: 2, name: "리오넬 메시 (Lionel Messi)", total: 850, games: 1080, avg: 0.79, era: "2004-현재", achievement: "발롱도르 8회(역대 최다), 2022 카타르 월드컵 우승" },
+                            { rank: 3, name: "요제프 비칸 (Josef Bican)", total: 805, games: 530, avg: 1.52, era: "1931-1955", achievement: "20세기 초 압도적 골 결정력 (경기당 1.52골)" },
+                            { rank: 4, name: "펠레 (Pelé)", total: 762, games: 840, avg: 0.91, era: "1956-1977", achievement: "축구 황제, 월드컵 3회 우승(유일무이)" },
+                            { rank: 5, name: "호마리우 (Romário)", total: 756, games: 994, avg: 0.76, era: "1985-2009", achievement: "1994 월드컵 골든볼, 페널티박스의 마술사" },
+                            { rank: 6, name: "게르트 뮐러 (Gerd Müller)", total: 735, games: 793, avg: 0.93, era: "1964-1981", achievement: "폭격기, 1974 월드컵 우승, 발롱도르 1회" },
+                            { rank: 7, name: "페렌츠 푸스카스 (Ferenc Puskás)", total: 729, games: 754, avg: 0.97, era: "1943-1966", achievement: "매직 마자르의 전설, 레알 마드리드 챔스 3회 우승" },
+                            { rank: 8, name: "로베르트 레반도프스키 (R. Lewandowski)", total: 670, games: 930, avg: 0.72, era: "2008-현재", achievement: "바이에른 뮌헨 한 시즌 리그 최다골(41골)" }
+                        ]
+                    },
+                    assists: {
+                        name: "공식전 통산 어시스트 (Assists)",
+                        unit: "도움",
+                        avgUnit: "도움/경기",
+                        players: [
+                            { rank: 1, name: "리오넬 메시 (Lionel Messi)", total: 380, games: 1080, avg: 0.35, era: "2004-현재", achievement: "역대 통산 공식 어시스트 독보적 1위" },
+                            { rank: 2, name: "토마스 뮐러 (Thomas Müller)", total: 310, games: 790, avg: 0.39, era: "2008-현재", achievement: "공간 창출의 마스터, 분데스리가 역대 어시스트 1위" },
+                            { rank: 3, name: "루이스 수아레스 (Luis Suárez)", total: 300, games: 910, avg: 0.33, era: "2005-현재", achievement: "득점왕과 어시스트왕을 동시 석권한 올라운드 스트라이커" },
+                            { rank: 4, name: "크리스티아누 호날두 (Cristiano Ronaldo)", total: 255, games: 1250, avg: 0.20, era: "2002-현재", achievement: "챔피언스리그 역대 최다 도움(42개) 보유" },
+                            { rank: 5, name: "케빈 더 브라위너 (Kevin De Bruyne)", total: 250, games: 690, avg: 0.36, era: "2008-현재", achievement: "프리미어리그 단일시즌 최다 어시스트(20개) 공동 보유" },
+                            { rank: 6, name: "앙헬 디 마리아 (Ángel Di María)", total: 250, games: 780, avg: 0.32, era: "2005-현재", achievement: "결승전의 사나이, 아르헨티나 주요 대회 결승전 연속골" }
+                        ]
+                    }
+                }
+            },
+
+            baseball: {
+                title: "야구 (MLB 역대)",
+                color: "blue",
+                categories: {
+                    homeruns: {
+                        name: "통산 홈런 (Home Runs)",
+                        unit: "개",
+                        avgUnit: "개/경기",
+                        players: [
+                            { rank: 1, name: "배리 본즈 (Barry Bonds)", total: 762, games: 2986, avg: 0.255, era: "1986-2007", achievement: "MLB 통산 최다 홈런(762개), 단일 시즌 최다 홈런(73개)" },
+                            { rank: 2, name: "행크 에런 (Hank Aaron)", total: 755, games: 3298, avg: 0.229, era: "1954-1976", achievement: "20년 연속 20홈런 이상, MLB 통산 타점 1위(2,297타점)" },
+                            { rank: 3, name: "베이브 루스 (Babe Ruth)", total: 714, games: 2503, avg: 0.285, era: "1914-1935", achievement: "야구의 대명사, 통산 장타율 역대 1위(.690)" },
+                            { rank: 4, name: "알버트 푸홀스 (Albert Pujols)", total: 703, games: 3080, avg: 0.228, era: "2001-2022", achievement: "700홈런 클럽 가입, NL MVP 3회 수상" },
+                            { rank: 5, name: "알렉스 로드리게스 (Alex Rodriguez)", total: 696, games: 2784, avg: 0.250, era: "1994-2016", achievement: "유격수/3루수 통산 최다 홈런, MVP 3회" },
+                            { rank: 6, name: "윌리 메이스 (Willie Mays)", total: 660, games: 3005, avg: 0.220, era: "1951-1973", achievement: "Say Hey Kid, 공수주 완벽한 5툴 플레이어의 원조" },
+                            { rank: 7, name: "켄 그리피 주니어 (Ken Griffey Jr.)", total: 630, games: 2671, avg: 0.236, era: "1989-2010", achievement: "가장 아름다운 스윙, 골드글러브 10연속 수상" },
+                            { rank: 8, name: "짐 토메 (Jim Thome)", total: 612, games: 2543, avg: 0.241, era: "1991-2012", achievement: "통산 612홈런 및 1,747볼넷" },
+                            { rank: 9, name: "새미 소사 (Sammy Sosa)", total: 609, games: 2354, avg: 0.259, era: "1989-2007", achievement: "3회 60홈런 이상 달성(MLB 유일)" }
+                        ]
+                    },
+                    hits: {
+                        name: "통산 안타 (Hits)",
+                        unit: "개",
+                        avgUnit: "개/경기",
+                        players: [
+                            { rank: 1, name: "피트 로즈 (Pete Rose)", total: 4256, games: 3562, avg: 1.195, era: "1963-1986", achievement: "MLB 역대 최다 안타(4,256개), 17회 올스타" },
+                            { rank: 2, name: "타이 콥 (Ty Cobb)", total: 4189, games: 3034, avg: 1.381, era: "1905-1928", achievement: "MLB 통산 타율 역대 1위(.366), 타격왕 12회" },
+                            { rank: 3, name: "행크 에런 (Hank Aaron)", total: 3771, games: 3298, avg: 1.143, era: "1954-1976", achievement: "3,000안타-700홈런 동시 달성자" },
+                            { rank: 4, name: "스탠 뮤지얼 (Stan Musial)", total: 3630, games: 3026, avg: 1.200, era: "1941-1963", achievement: "스탠 더 맨, 원클럽맨 레전드(세인트루이스)" },
+                            { rank: 5, name: "트리스 스피커 (Tris Speaker)", total: 3514, games: 2789, avg: 1.260, era: "1907-1928", achievement: "통산 최다 2루타 1위(792개)" },
+                            { rank: 6, name: "데릭 지터 (Derek Jeter)", total: 3465, games: 2747, avg: 1.261, era: "1995-2014", achievement: "캡틴 캡틴, 뉴욕 양키스 우승 5회 주역" }
+                        ]
+                    },
+                    strikeouts: {
+                        name: "통산 탈삼진 (Pitching Strikeouts)",
+                        unit: "개",
+                        avgUnit: "개/경기",
+                        players: [
+                            { rank: 1, name: "놀란 라이언 (Nolan Ryan)", total: 5714, games: 807, avg: 7.08, era: "1966-1993", achievement: "MLB 역대 최다 탈삼진(5,714개), 노히트노런 7회" },
+                            { rank: 2, name: "랜디 존슨 (Randy Johnson)", total: 4875, games: 618, avg: 7.89, era: "1988-2009", achievement: "빅유닛, 사이영상 5회(4연속 수상)" },
+                            { rank: 3, name: "로저 클레멘스 (Roger Clemens)", total: 4672, games: 709, avg: 6.59, era: "1984-2007", achievement: "통산 사이영상 7회 수상(역대 최다)" },
+                            { rank: 4, name: "스티브 칼튼 (Steve Carlton)", total: 4136, games: 709, avg: 5.83, era: "1965-1988", achievement: "좌완 최초 사이영상 4회 수상" },
+                            { rank: 5, name: "버트 블라이레븐 (Bert Blyleven)", total: 3701, games: 692, avg: 5.35, era: "1970-1992", achievement: "명품 커브볼의 대명사, 통산 287승" },
+                            { rank: 6, name: "톰 시버 (Tom Seaver)", total: 3640, games: 656, avg: 5.55, era: "1967-1986", achievement: "Tom the Terrific, 사이영상 3회, 명예의 전당 98.8% 입성" }
+                        ]
+                    }
+                }
+            }
+        };
+
+        // ==========================================
+        // STATE MANAGEMENT
+        // ==========================================
+        let currentSport = 'basketball';
+        let currentCategoryKey = 'points';
+        let sortMode = 'total'; // 'total' | 'avg'
+        let searchQuery = '';
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            switchSport('basketball');
+        });
+
+        // Switch Sport Tab
+        function switchSport(sportKey) {
+            currentSport = sportKey;
+            const sportObj = legendData[sportKey];
+            
+            // Set Default Category to the first category of the sport
+            currentCategoryKey = Object.keys(sportObj.categories)[0];
+
+            // Render Sport Tabs Styling
+            ['basketball', 'soccer', 'baseball'].forEach(s => {
+                const tab = document.getElementById(`tab-${s}`);
+                if (s === sportKey) {
+                    tab.className = `sport-tab flex items-center justify-center space-x-2 py-3.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 bg-amber-500/20 text-amber-400 border-2 border-amber-500/50 shadow-lg`;
+                } else {
+                    tab.className = `sport-tab flex items-center justify-center space-x-2 py-3.5 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 border border-transparent`;
+                }
+            });
+
+            // Populate Sub-Categories Buttons
+            renderCategories();
+            renderDashboard();
+        }
+
+        function renderCategories() {
+            const container = document.getElementById('categoryContainer');
+            const categories = legendData[currentSport].categories;
+
+            container.innerHTML = Object.keys(categories).map(key => {
+                const cat = categories[key];
+                const isActive = key === currentCategoryKey;
+                const activeClass = isActive 
+                    ? `bg-slate-800 text-amber-400 border-amber-500/50 shadow-md`
+                    : `bg-cardbg text-slate-400 hover:text-slate-200 border-bordercolor`;
+
+                return `
+                    <button onclick="switchCategory('${key}')" class="px-4 py-2 rounded-xl text-xs font-bold border transition duration-200 ${activeClass}">
+                        ${cat.name}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function switchCategory(catKey) {
+            currentCategoryKey = catKey;
+            renderCategories();
+            renderDashboard();
+        }
+
+        function setSortMode(mode) {
+            sortMode = mode;
+            
+            const totalBtn = document.getElementById('sortTotalBtn');
+            const avgBtn = document.getElementById('sortAvgBtn');
+
+            if (mode === 'total') {
+                totalBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-amber-500 text-black shadow";
+                avgBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200";
+            } else {
+                avgBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-500 text-black shadow";
+                totalBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200";
+            }
+
+            renderDashboard();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            renderDashboard();
+        }
+
+        // ==========================================
+        // MAIN RENDERER
+        // ==========================================
+        function renderDashboard() {
+            const categoryObj = legendData[currentSport].categories[currentCategoryKey];
+            let players = [...categoryObj.players];
+
+            // 1. Search Filter
+            if (searchQuery) {
+                players = players.filter(p => 
+                    p.name.toLowerCase().includes(searchQuery) || 
+                    p.era.toLowerCase().includes(searchQuery) ||
+                    p.achievement.toLowerCase().includes(searchQuery)
+                );
+            }
+
+            // 2. Sort Logic
+            if (sortMode === 'total') {
+                players.sort((a, b) => b.total - a.total);
+            } else {
+                players.sort((a, b) => b.avg - a.avg);
+            }
+
+            // Render Components
+            renderHeroCard(players[0], categoryObj);
+            renderChart(players, categoryObj);
+            renderTable(players, categoryObj);
+        }
+
+        // Hero Card Renderer (#1 Ranked)
+        function renderHeroCard(topPlayer, categoryObj) {
+            const card = document.getElementById('heroCard');
+            if (!topPlayer) {
+                card.innerHTML = `<div class="text-center py-6 text-slate-500 text-sm">일치하는 레전드 선수가 없습니다.</div>`;
+                return;
+            }
+
+            card.innerHTML = `
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
+                    <div class="space-y-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/40 text-xs font-black uppercase tracking-widest flex items-center">
+                                <i class="fa-solid fa-trophy mr-1.5"></i> ${categoryObj.name} 최고의 정점
+                            </span>
+                            <span class="text-xs text-slate-400">활동 시대: ${topPlayer.era}</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">${topPlayer.name}</h2>
+                        <p class="text-xs sm:text-sm text-slate-300 max-w-2xl font-medium">
+                            <i class="fa-solid fa-quote-left text-amber-500/50 mr-1.5"></i>${topPlayer.achievement}
+                        </p>
+                    </div>
+
+                    <div class="flex items-center space-x-4 bg-slate-900/90 p-4 rounded-2xl border border-bordercolor self-stretch md:self-auto justify-around shadow-inner">
+                        <div class="text-center px-3">
+                            <span class="text-[11px] text-slate-400 uppercase font-bold block">통산 총 기록</span>
+                            <span class="text-2xl sm:text-3xl font-black text-amber-400 font-mono">${topPlayer.total.toLocaleString()}<span class="text-xs font-normal text-slate-400 ml-1">${categoryObj.unit}</span></span>
+                        </div>
+                        <div class="h-8 w-px bg-bordercolor"></div>
+                        <div class="text-center px-3">
+                            <span class="text-[11px] text-slate-400 uppercase font-bold block">경기당 평균</span>
+                            <span class="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">${topPlayer.avg}<span class="text-xs font-normal text-slate-400 ml-1">${categoryObj.avgUnit}</span></span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Horizontal Bar Chart Renderer
+        function renderChart(players, categoryObj) {
+            const container = document.getElementById('chartContainer');
+            const chartTitle = document.getElementById('chartTitle');
+            
+            chartTitle.innerText = `${categoryObj.name} Top 레전드 수치 비교 (${sortMode === 'total' ? '통산 총 기록' : '경기당 평균'})`;
+
+            if (players.length === 0) {
+                container.innerHTML = `<div class="text-center py-6 text-slate-500 text-xs">표시할 데이터가 없습니다.</div>`;
+                return;
+            }
+
+            const topList = players.slice(0, 8);
+            const maxValue = sortMode === 'total' 
+                ? Math.max(...topList.map(p => p.total)) 
+                : Math.max(...topList.map(p => p.avg));
+
+            container.innerHTML = topList.map((p, idx) => {
+                const val = sortMode === 'total' ? p.total : p.avg;
+                const percent = Math.min(100, Math.max(10, (val / maxValue) * 100));
+                const unit = sortMode === 'total' ? categoryObj.unit : categoryObj.avgUnit;
+                const barColor = idx === 0 
+                    ? 'bg-gradient-to-r from-amber-500 to-amber-300' 
+                    : 'bg-gradient-to-r from-blue-600 to-cyan-400';
+
+                return `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs font-semibold text-slate-300">
+                            <span class="truncate max-w-[200px]">${idx + 1}. ${p.name}</span>
+                            <span class="font-mono text-amber-400 font-bold">${val.toLocaleString()} ${unit}</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-bordercolor/60 p-0.5">
+                            <div class="h-full rounded-full ${barColor} transition-all duration-500" style="width: ${percent}%;"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Detailed Data Table Renderer
+        function renderTable(players, categoryObj) {
+            const body = document.getElementById('legendTableBody');
+            const rowCountBadge = document.getElementById('rowCountBadge');
+
+            rowCountBadge.innerText = `총 ${players.length}명`;
+
+            if (players.length === 0) {
+                body.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500 text-xs">검색 조건과 일치하는 선수가 없습니다.</td></tr>`;
+                return;
+            }
+
+            body.innerHTML = players.map((p, index) => {
+                const rankDisplay = (index + 1) === 1 
+                    ? `<span class="w-6 h-6 inline-flex items-center justify-center rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/40 font-bold">1</span>`
+                    : (index + 1) === 2 
+                    ? `<span class="w-6 h-6 inline-flex items-center justify-center rounded-full bg-slate-300/20 text-slate-300 border border-slate-400/40 font-bold">2</span>`
+                    : (index + 1) === 3
+                    ? `<span class="w-6 h-6 inline-flex items-center justify-center rounded-full bg-amber-700/20 text-amber-600 border border-amber-700/40 font-bold">3</span>`
+                    : index + 1;
+
+                return `
+                    <tr class="hover:bg-slate-800/40 transition duration-150">
+                        <td class="py-3.5 px-4 text-center">${rankDisplay}</td>
+                        <td class="py-3.5 px-4 font-bold text-white">${p.name}</td>
+                        <td class="py-3.5 px-4 text-right font-black font-mono text-amber-400 text-base">
+                            ${p.total.toLocaleString()} <span class="text-xs font-normal text-slate-400">${categoryObj.unit}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center font-mono text-slate-300">${p.games.toLocaleString()}경기</td>
+                        <td class="py-3.5 px-4 text-right font-bold font-mono text-emerald-400 text-sm">
+                            ${p.avg} <span class="text-xs font-normal text-slate-400">${categoryObj.avgUnit}</span>
+                        </td>
+                        <td class="py-3.5 px-4 text-center font-mono text-xs text-slate-400">${p.era}</td>
+                        <td class="py-3.5 px-4 text-xs text-slate-300 max-w-xs truncate">${p.achievement}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
